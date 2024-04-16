@@ -38,6 +38,7 @@ THIRD_PARTY_APPS = [
 
 MY_APPS = [
     "apps.base",
+    "apps.users",
 ]
 
 INSTALLED_APPS = (
@@ -177,3 +178,5 @@ LOGGING = {
         }
     },
 }
+
+AUTH_USER_MODEL = "users.User"
