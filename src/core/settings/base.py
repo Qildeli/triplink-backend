@@ -156,6 +156,12 @@ REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
 }
 
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Triplink API",
+    "DESCRIPTION": "API for Triplink",
+    "VERSION": "0.0.1",
+}
+
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
