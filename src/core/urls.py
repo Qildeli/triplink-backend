@@ -23,6 +23,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
 
     path('customers/', include('apps.customers.urls')),
+    path('providers/', include('apps.providers.urls')),
 
     # API Schema URLs
     path("api/schema/", SpectacularAPIView.as_view(), name="api-schema"),
