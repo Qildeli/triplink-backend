@@ -39,7 +39,7 @@ THIRD_PARTY_APPS = [
 MY_APPS = [
     "apps.base",
     "apps.users",
-    "apps.clients",
+    "apps.customers",
     "apps.providers",
 ]
 
