@@ -1,3 +1,19 @@
-from django.shortcuts import render
+from rest_framework.generics import CreateAPIView
+from rest_framework.permissions import AllowAny
+from rest_framework.viewsets import ModelViewSet
 
-# Create your views here.
+from apps.customers.models import Customer
+from apps.providers.serializers import ProviderSerializer, ProviderRegisterSerializer
+
+
+class ProviderViewSet(ModelViewSet):
+    """Standard endpoints for customers"""
+
+    queryset = Customer.objects.all()
+    serializer_class = ProviderSerializer
+
+
+class ProviderRegisterView(CreateAPIView):
+    queryset = Customer.objects.all()
+    permission_classes = (AllowAny,)
+    serializer_class = ProviderRegisterSerializer
