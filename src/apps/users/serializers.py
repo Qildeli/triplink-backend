@@ -1,14 +1,25 @@
 from rest_framework import serializers
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
 from apps.users.models import User
 
 
 class UserSerializer(serializers.ModelSerializer):
-    password_confirm = serializers.CharField(write_only=True, help_text="Password Confirm Field")
+    password_confirm = serializers.CharField(
+        write_only=True, help_text="Password Confirm Field"
+    )
 
     class Meta:
         model = User
-        fields = ['id', 'first_name', 'last_name', 'username', 'email', 'password', 'password_confirm']
+        fields = [
+            "id",
+            "first_name",
+            "last_name",
+            "username",
+            "email",
+            "password",
+            "password_confirm",
+        ]
 
         extra_kwargs = {
             "password": {"write_only": True, "style": {"input_type": "password"}}
@@ -25,6 +36,12 @@ class UserSerializer(serializers.ModelSerializer):
         password_confirm = attrs.get("password_confirm")
 
         if password != password_confirm:
-            raise serializers.ValidationError({"password_confirm": _("Passwords are not matched!")})
+            raise serializers.ValidationError(
+                {"password_confirm": "Passwords are not matched!"}
+            )
 
         return attrs
+
+
+class LoginSerializer(TokenObtainPairSerializer):
+    pass
