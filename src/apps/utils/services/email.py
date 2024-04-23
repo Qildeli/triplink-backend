@@ -10,13 +10,7 @@ class SendEmail:
 
     def send_email(self, subject, message, to, **kwargs):
         try:
-            send_mail(
-                subject,
-                message,
-                self.email_from,
-                [to],
-                **kwargs
-            )
+            send_mail(subject, message, self.email_from, [to], **kwargs)
             return "Email sent successfully"
         except Exception as e:
             logging.error(f"There was an error sending an email. \n{e}")
