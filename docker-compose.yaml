@@ -4,19 +4,20 @@ version: '3.9'
 services:
   pgdb:
     image: "postgres:14.3"
-    container_name: pgdb
+    container_name: triplink_db
     env_file:
       - env/.env.dev
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
-      - db_data:/var/lib/postgresql/data
+      - triplink_db:/var/lib/postgresql/data
 
   api:
+    image: triplink_api:latest
     build:
       context: .
       dockerfile: dockerfiles/Dockerfile-dev
-    container_name: api
+    container_name: triplink_api_container
     env_file:
       - env/.env.dev
     volumes:
@@ -30,4 +31,4 @@ services:
 
 
 volumes:
-  db_data:
+  triplink_db:
