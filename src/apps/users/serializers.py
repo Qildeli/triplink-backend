@@ -1,7 +1,7 @@
 from django.contrib.auth import authenticate
-from rest_framework import serializers, exceptions
-from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from django.contrib.auth.models import update_last_login
+from rest_framework import exceptions, serializers
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from rest_framework_simplejwt.settings import api_settings
 
 from apps.users.models import User
@@ -54,41 +54,38 @@ class LoginSerializer(TokenObtainPairSerializer):
             data["role"] = "customer"
         elif user.role == User.get_user_role().provider.value:
             data["role"] = "provider"
+        else:
+            data["role"] = None
         return data
 
-    username_field = 'email'
-    def validate(self, attrs):
+    # username_field = "email"
 
+    def validate(self, attrs):
         email = attrs.get("email")
 
         credentials = {
-            'email': email.lower(),
-            'password': attrs.get('password'),
+            "email": email.lower(),
+            "password": attrs.get("password"),
         }
-
-        try:
-            credentials["request"] = self.context["request"]
-        except KeyError:
-            pass
-
+        print(credentials)
         user = authenticate(**credentials)
-        if not user:
-            raise exceptions.AuthenticationFailed(
-                self.error_messages["no_active_account"],
-                "no_active_account",
-            )
+        print(user)
+        if user:
+            # if not user.is_active:
+            #     # TODO: implement send_mail method. User should get a message
+            #     raise exceptions.AuthenticationFailed(
+            #         "Authentication failed: Your account is not currently active. Please check your email for the activation link or contact support if you need further assistance."
+            #     )
 
-        if user and not user.is_active:
-            # TODO: implement send_mail method. User should get a message
-            raise exceptions.AuthenticationFailed('Authentication failed: Your account is not currently active. Please check your email for the activation link or contact support if you need further assistance.')
+            if api_settings.UPDATE_LAST_LOGIN:
+                update_last_login(None, user)
 
-        if api_settings.UPDATE_LAST_LOGIN:
-            update_last_login(None, user)
+            data = {}
+            refresh = self.get_token(user)
 
-        data = {}
-        refresh = self.get_token(user)
+            data["refresh"] = str(refresh)
+            data["access"] = str(refresh.access_token)
 
-        data['refresh'] = str(refresh)
-        data['access'] = str(refresh.access_token)
-
-        return data
+            return data
+        else:
+            raise exceptions.AuthenticationFailed('No active account found with the given credentials')
