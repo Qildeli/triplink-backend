@@ -10,10 +10,14 @@ ALLOWED_HOSTS = ["*"]
 
 
 def get_secret(secret_name):
-    client = boto3.client("secretsmanager", region_name="us-east-1")
-    response = client.get_secret_value(SecretId=secret_name)
-    secret_string = response["SecretString"]
-    return json.loads(secret_string)
+    try:
+        client = boto3.client("secretsmanager", region_name="us-east-1")
+        response = client.get_secret_value(SecretId=secret_name)
+        secret_string = response["SecretString"]
+        return json.loads(secret_string)
+    except Exception as e:
+        print(f"Error retrieving secret {secret_name}: {str(e)}")
+        raise
 
 
 # Retrieve secrets from AWS Secrets Manager
