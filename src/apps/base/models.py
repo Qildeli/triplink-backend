@@ -12,6 +12,7 @@ class BaseModel(models.Model):
     created_at = models.DateTimeField(auto_now_add=True, help_text="Created At")
     updated_at = models.DateTimeField(auto_now=True, help_text="Updated At")
     deleted = models.BooleanField(default=False)
+    visible = models.BooleanField(default=True)
 
     objects = BaseManager()
 

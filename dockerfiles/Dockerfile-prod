@@ -15,10 +15,10 @@ RUN mkdir -p /opt/app/static
 RUN useradd -ms /bin/bash api
 RUN chown -R api:api /opt/app
 
-ADD scripts/docker-entrypoint-dev.sh /home/api/docker-entrypoint-dev.sh
+ADD scripts/docker-entrypoint.sh /home/api/docker-entrypoint.sh
 ADD scripts/check_service.py /home/api/check_service.py
 
-RUN chmod +x /home/api/docker-entrypoint-dev.sh
+RUN chmod +x /home/api/docker-entrypoint.sh
 USER api
 
-ENTRYPOINT ["/home/api/docker-entrypoint-dev.sh"]
+ENTRYPOINT ["/home/api/docker-entrypoint.sh"]
