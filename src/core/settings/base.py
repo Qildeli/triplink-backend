@@ -44,6 +44,8 @@ MY_APPS = [
     "apps.customers",
     "apps.providers",
     "apps.tours",
+    "apps.packages",
+    "apps.destinations",
 ]
 
 INSTALLED_APPS = (
