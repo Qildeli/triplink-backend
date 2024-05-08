@@ -7,14 +7,17 @@ from apps.providers.models import Provider
 
 class Tour(BaseModel):
     """Model for tours"""
+
     tour_name = models.CharField(max_length=255, null=True, blank=True)
     description = models.TextField(max_length=1250, null=True, blank=True)
     location = models.CharField(max_length=255, null=True, blank=True)
     duration = models.DurationField(null=True, blank=True)
-    number_of_tours = models.PositiveIntegerField(default=1)
+    available = models.BooleanField(default=True)
     approved = models.BooleanField(default=False)
-    provider = models.ForeignKey(Provider, on_delete=models.CASCADE, related_name='tour', null=True, blank=True)
-    pricing_package = models.ManyToManyField(PricingPackage, related_name='tour')
+    provider = models.ForeignKey(
+        Provider, on_delete=models.CASCADE, related_name="tour", null=True, blank=True
+    )
+    pricing_package = models.ManyToManyField(PricingPackage, related_name="tour")
 
     def __str__(self):
         return self.tour_name
