@@ -10,3 +10,4 @@ class PricingPackageSerializer(serializers.ModelSerializer):
     class Meta:
         model = PricingPackage
         fields = ("id", "price", "destination")
+        read_only_fields = ("id",)

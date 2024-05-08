@@ -22,3 +22,5 @@ class TourSerializer(serializers.ModelSerializer):
             "provider",
             "pricing_package",
         )
+
+        read_only_fields = ("id",)
