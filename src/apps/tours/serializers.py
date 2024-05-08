@@ -1,12 +1,12 @@
 from rest_framework import serializers
+from rest_framework.relations import PrimaryKeyRelatedField
 
 from apps.packages.serializers import PricingPackageSerializer
-from apps.providers.serializers import ProviderSerializer
 from apps.tours.models import Tour
 
 
 class TourSerializer(serializers.ModelSerializer):
-    provider = ProviderSerializer()
+    user = PrimaryKeyRelatedField(read_only=True)
     pricing_package = PricingPackageSerializer(many=True)
 
     class Meta:
@@ -19,6 +19,16 @@ class TourSerializer(serializers.ModelSerializer):
             "duration",
             "available",
             "approved",
-            "provider",
+            "user",
             "pricing_package",
         )
+
+        read_only_fields = (
+            "id",
+            "user",
+        )
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        data["user"] = instance.user.id
+        return data
