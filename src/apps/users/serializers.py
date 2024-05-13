@@ -1,8 +1,9 @@
 from django.contrib.auth import authenticate
 from django.contrib.auth.models import update_last_login
-from rest_framework import exceptions, serializers
+from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from rest_framework_simplejwt.settings import api_settings
+from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.users.models import User
 
@@ -47,45 +48,38 @@ class UserSerializer(serializers.ModelSerializer):
 
 
 class LoginSerializer(TokenObtainPairSerializer):
-    @classmethod
-    def get_token(cls, user):
-        data = super().get_token(user)
-        if user.role == User.get_user_role().customer.value:
-            data["role"] = "customer"
-        elif user.role == User.get_user_role().provider.value:
-            data["role"] = "provider"
-        else:
-            data["role"] = None
-        return data
-
-    # username_field = "email"
+    email = serializers.CharField()
+    password = serializers.CharField(write_only=True)
 
     def validate(self, attrs):
         email = attrs.get("email")
+        password = attrs.get("password")
 
-        credentials = {
-            "email": email.lower(),
-            "password": attrs.get("password"),
+        user = authenticate(username=email, password=password)
+
+        if not user:
+            raise serializers.ValidationError("Invalid credentials")
+
+        if not user.is_active:
+            raise serializers.ValidationError("User account is disabled")
+
+        refresh = RefreshToken.for_user(user)
+
+        data = {
+            "refresh": str(refresh),
+            "access": str(refresh.access_token),
+            "user_type": self.get_user_type(user),
         }
-        print(credentials)
-        user = authenticate(**credentials)
-        print(user)
-        if user:
-            # if not user.is_active:
-            #     # TODO: implement send_mail method. User should get a message
-            #     raise exceptions.AuthenticationFailed(
-            #         "Authentication failed: Your account is not currently active. Please check your email for the activation link or contact support if you need further assistance."
-            #     )
 
-            if api_settings.UPDATE_LAST_LOGIN:
-                update_last_login(None, user)
+        if api_settings.UPDATE_LAST_LOGIN:
+            update_last_login(None, user)
 
-            data = {}
-            refresh = self.get_token(user)
+        return data
 
-            data["refresh"] = str(refresh)
-            data["access"] = str(refresh.access_token)
-
-            return data
-        else:
-            raise exceptions.AuthenticationFailed('No active account found with the given credentials')
+    def get_user_type(self, user):
+        if hasattr(user, "customer"):
+            return "customer"
+        elif hasattr(user, "provider"):
+            return "provider"
+        elif user.is_superuser:
+            return "admin"

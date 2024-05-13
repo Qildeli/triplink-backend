@@ -16,7 +16,12 @@ class Roles(Enum):
 class User(BaseModel, AbstractUser):
     objects = UserManager()
 
-    email = models.CharField(max_length=256, unique=True, help_text="Email Field", validators=[EmailValidator()])
+    email = models.CharField(
+        max_length=256,
+        unique=True,
+        help_text="Email Field",
+        validators=[EmailValidator()],
+    )
     password = models.CharField(
         max_length=512,
         help_text="Password Field",
@@ -31,6 +36,12 @@ class User(BaseModel, AbstractUser):
         null=True,
         blank=True,
     )
+
+    USERNAME_FIELD = "email"
+    REQUIRED_FIELDS = []
+
+    def __str__(self):
+        return self.email
 
     @staticmethod
     def get_user_role():
