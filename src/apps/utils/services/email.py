@@ -5,8 +5,7 @@ from django.core.mail import send_mail
 
 
 class SendEmail:
-    def __init__(self):
-        self.email_from = settings.EMAIL_HOST_USER
+    email_from = settings.EMAIL_HOST_USER
 
     def send_email(self, subject, message, to, **kwargs):
         try:
