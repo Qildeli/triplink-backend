@@ -36,6 +36,7 @@ THIRD_PARTY_APPS = [
     "drf_spectacular",
     "rest_framework_simplejwt",
     "storages",
+    "corsheaders",
 ]
 
 MY_APPS = [
@@ -65,6 +66,7 @@ MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+    "corsheaders.middleware.CorsMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -164,6 +166,14 @@ SPECTACULAR_SETTINGS = {
     "DESCRIPTION": "API for Triplink",
     "VERSION": "0.0.1",
 }
+
+CORS_ORIGIN_ALLOW_ALL = True
+
+CSRF_TRUSTED_ORIGINS = [
+    "http://triplink.ge:3000",
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+]
 
 LOGGING = {
     "version": 1,
