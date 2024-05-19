@@ -16,6 +16,7 @@ class Roles(Enum):
 class User(BaseModel, AbstractUser):
     objects = UserManager()
 
+    username = None
     email = models.CharField(
         max_length=256,
         unique=True,

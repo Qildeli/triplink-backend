@@ -20,7 +20,6 @@ class UserSerializer(serializers.ModelSerializer):
             "id",
             "first_name",
             "last_name",
-            "username",
             "email",
             "password",
             "password_confirm",
@@ -33,10 +32,7 @@ class UserSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
         attrs = super().validate(attrs)
 
-        username = attrs.get("username")
-        if username:
-            attrs["username"] = "".join([ch.lower() for ch in username])
-
+        attrs["email"] = attrs["email"].lower()
         password = attrs.get("password")
         password_confirm = attrs.get("password_confirm")
 
