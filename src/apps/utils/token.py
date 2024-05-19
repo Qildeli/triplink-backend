@@ -9,7 +9,7 @@ from core.settings.base import SECRET_KEY
 class TokenVerification:
     @staticmethod
     def generate_token(user_id, typ, time=10):
-        header = {"typ": typ}
+        header = {"typ": typ}  # token type like access, refresh, etc.
         payload = {
             "user_id": user_id,
             "exp": datetime.utcnow() + timedelta(minutes=time),
@@ -23,7 +23,7 @@ class TokenVerification:
         return token
 
     @staticmethod
-    def get_user_id(token):
+    def decode_token(token):
         try:
             payload = jwt.decode(token, SECRET_KEY, algorithms="HS256")
 
