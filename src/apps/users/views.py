@@ -23,11 +23,13 @@ from apps.utils.token import TokenVerification
 
 @extend_schema(tags=["Auth"])
 class LoginView(TokenObtainPairView):
+    permission_classes = (AllowAny,)
     serializer_class = LoginSerializer
 
 
 @extend_schema(tags=["Auth"])
 class RefreshTokenCustomView(TokenRefreshView):
+    permission_classes = (AllowAny,)
     serializer_class = TokenRefreshView.serializer_class
 
 

@@ -10,7 +10,9 @@ class CustomerSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Customer
-        fields = ['user',]
+        fields = [
+            "user",
+        ]
 
 
 class CustomerRegisterSerializer(UserSerializer):
@@ -18,6 +20,12 @@ class CustomerRegisterSerializer(UserSerializer):
         validated_data.pop("password_confirm")
 
         instance = User.objects.create_user(
-            **validated_data, role=User.get_user_role().customer.value, visible=False, is_active=False
+            **validated_data,
+            role=User.get_user_role().customer.value,
+            visible=True,
+            is_active=True,
         )
+
+        Customer.objects.create(user=instance)
+
         return instance

@@ -11,13 +11,14 @@ class ProviderSerializer(serializers.ModelSerializer):
     class Meta:
         model = Provider
         fields = [
-            'user',
-            'company_name',
-            'company_id_number',
-            'launch_year',
-            'address',
-            'contact_number',
-            'ceo']
+            "user",
+            "company_name",
+            "company_id_number",
+            "launch_year",
+            "address",
+            "contact_number",
+            "ceo",
+        ]
 
 
 class ProviderRegisterSerializer(UserSerializer):
@@ -25,6 +26,12 @@ class ProviderRegisterSerializer(UserSerializer):
         validated_data.pop("password_confirm")
 
         instance = User.objects.create_user(
-            **validated_data, role=User.get_user_role().provider.value, visible=False, is_active=False
+            **validated_data,
+            role=User.get_user_role().provider.value,
+            visible=True,
+            is_active=True,
         )
+
+        Provider.objects.create(user=instance)
+
         return instance
