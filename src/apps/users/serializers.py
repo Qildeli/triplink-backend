@@ -1,5 +1,6 @@
 from django.contrib.auth import authenticate
 from django.contrib.auth.models import update_last_login
+from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from rest_framework_simplejwt.settings import api_settings
@@ -83,3 +84,29 @@ class LoginSerializer(TokenObtainPairSerializer):
             return "provider"
         elif user.is_superuser:
             return "admin"
+
+
+class PasswordForgetSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+
+
+class PasswordResetSerializer(serializers.Serializer):
+    reset_token = serializers.CharField()
+    new_password = serializers.CharField(
+        style={
+            "input_type": "password",
+        },
+        write_only=True,
+    )
+    new_password_confirm = serializers.CharField(
+        style={
+            "input_type": "password",
+        },
+        write_only=True,
+    )
+
+    def validate(self, data):
+        if data["new_password"] != data["new_password_confirm"]:
+            raise serializers.ValidationError("Passwords do not match")
+        validate_password(data["new_password"])
+        return data

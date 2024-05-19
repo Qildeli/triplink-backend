@@ -27,7 +27,7 @@ class TokenVerification:
         try:
             payload = jwt.decode(token, SECRET_KEY, algorithms="HS256")
 
-            return payload.get("user_id")
+            return payload
 
         except jwt.DecodeError:
             raise exceptions.AuthenticationFailed("Your verification token is invalid!")
