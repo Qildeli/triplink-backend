@@ -13,7 +13,6 @@ class BaseModel(models.Model):
     updated_at = models.DateTimeField(auto_now=True, help_text="Updated At")
     deleted = models.BooleanField(default=False)
     visible = models.BooleanField(default=True)
-    is_verified = models.BooleanField(default=False)
 
     objects = BaseManager()
 
