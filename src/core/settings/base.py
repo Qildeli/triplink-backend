@@ -174,19 +174,12 @@ SPECTACULAR_SETTINGS = {
 
 CORS_ORIGIN_ALLOW_ALL = True
 
-CORS_ALLOW_METHODS = [
-    "DELETE",
-    "GET",
-    "OPTIONS",
-    "PATCH",
-    "POST",
-    "PUT",
-]
+CORS_ORIGIN_WHITELIST = ("localhost:3000",)
 
 CSRF_TRUSTED_ORIGINS = [
-    "http://triplink.ge:3000",
-    "http://localhost:3000",
-    "http://127.0.0.1:3000",
+    "http://triplink.ge:4200",
+    "http://localhost:4200",
+    "http://127.0.0.1:4200",
 ]
 
 LOGGING = {
