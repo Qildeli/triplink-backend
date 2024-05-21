@@ -1,8 +1,7 @@
-from rest_framework import permissions
-from rest_framework.permissions import SAFE_METHODS
+from rest_framework.permissions import SAFE_METHODS, BasePermission
 
 
-class IsAdminOrOwner(permissions.BasePermission):
+class IsAdminOrOwner(BasePermission):
     def has_permission(self, request, view):
         if request.method in SAFE_METHODS or request.user.is_superuser:
             return True
@@ -19,7 +18,4 @@ class IsAdminOrOwner(permissions.BasePermission):
         if request.method in SAFE_METHODS:
             return True
 
-        return request.user.is_superuser or (
-            hasattr(request.user, "provider")
-            and request.user.provider == obj.owner_object
-        )
+        return request.user.is_superuser or request.user == obj.user

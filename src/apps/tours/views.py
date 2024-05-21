@@ -1,4 +1,4 @@
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticatedOrReadOnly
 from rest_framework.viewsets import ModelViewSet
 
 from apps.tours.models import Tour
@@ -10,4 +10,4 @@ class TourViewSet(ModelViewSet):
 
     serializer_class = TourSerializer
     queryset = Tour.objects.all()
-    permission_classes = (AllowAny,)
+    permission_classes = (IsAuthenticatedOrReadOnly,)

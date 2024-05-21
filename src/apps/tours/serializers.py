@@ -1,6 +1,8 @@
 from rest_framework import serializers
 from rest_framework.relations import PrimaryKeyRelatedField
 
+from apps.destinations.models import Destination
+from apps.packages.models import PricingPackage
 from apps.packages.serializers import PricingPackageSerializer
 from apps.tours.models import Tour
 
@@ -30,5 +32,20 @@ class TourSerializer(serializers.ModelSerializer):
 
     def to_representation(self, instance):
         data = super().to_representation(instance)
-        data["user"] = instance.user.id
+        data["user"] = instance.user.id if instance.user else None
         return data
+
+    def create(self, validated_data):
+        pricing_package_data = validated_data.pop("pricing_package")
+        user = self.context["request"].user
+        tour = Tour.objects.create(user=user, **validated_data)
+
+        for package_data in pricing_package_data:
+            destinations_data = package_data.pop("destination")
+            pricing_package = PricingPackage.objects.create(**package_data)
+            for destination_data in destinations_data:
+                destination = Destination.objects.create(**destination_data)
+                pricing_package.destination.add(destination)
+            tour.pricing_package.add(pricing_package)
+
+        return tour
