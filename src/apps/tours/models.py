@@ -3,6 +3,7 @@ from django.db import models
 from apps.base.models import BaseModel
 from apps.packages.models import PricingPackage
 from apps.providers.models import Provider
+from apps.users.models import User
 
 
 class Tour(BaseModel):
@@ -18,6 +19,9 @@ class Tour(BaseModel):
         Provider, on_delete=models.CASCADE, related_name="tour", null=True, blank=True
     )
     pricing_package = models.ManyToManyField(PricingPackage, related_name="tour")
+    user = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name="tours", null=True, blank=True
+    )
 
     def __str__(self):
         return self.tour_name
