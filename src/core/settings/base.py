@@ -174,7 +174,7 @@ SPECTACULAR_SETTINGS = {
 
 CORS_ORIGIN_ALLOW_ALL = True
 
-CORS_ORIGIN_WHITELIST = ("localhost:3000",)
+CORS_ORIGIN_WHITELIST = ("localhost:4200",)
 
 CSRF_TRUSTED_ORIGINS = [
     "http://triplink.ge:4200",
