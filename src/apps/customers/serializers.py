@@ -15,14 +15,17 @@ class CustomerSerializer(serializers.ModelSerializer):
         ]
 
 
-class CustomerRegisterSerializer(UserSerializer):
+class CustomerRegisterSerializer(CustomerSerializer):
+    class Meta(CustomerSerializer.Meta):
+        fields = CustomerSerializer.Meta.fields
+
     def create(self, validated_data):
-        validated_data.pop("password_confirm")
+        user_data = validated_data.pop("user")
+        user_data.pop("password_confirm")
 
         user_instance = User.objects.create_user(
-            **validated_data,
+            **user_data,
             role=User.get_user_role().customer.value,
-            visible=True,
             is_active=True,
         )
 

@@ -32,9 +32,9 @@ class ProviderRegisterSerializer(ProviderSerializer):
         user_instance = User.objects.create_user(
             **user_data,
             role=User.get_user_role().provider.value,
-            visible=True,
             is_active=True,
         )
 
         provider_instance = Provider.objects.create(user=user_instance, **validated_data)
+
         return provider_instance
