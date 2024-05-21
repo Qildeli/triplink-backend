@@ -1,5 +1,6 @@
 import jwt
 from django.contrib.auth import get_user_model
+from django.http import JsonResponse
 from django.urls import reverse
 from drf_spectacular.utils import extend_schema
 from jwt import InvalidTokenError
@@ -21,10 +22,18 @@ from apps.utils.services.email import SendEmail
 from apps.utils.token import TokenVerification
 
 
-@extend_schema(tags=["Auth"])
+@extend_schema(tags=["Auth"], methods=["GET", "POST", "OPTIONS"])
 class LoginView(TokenObtainPairView):
     permission_classes = (AllowAny,)
     serializer_class = LoginSerializer
+
+    def options(self, request, *args, **kwargs):
+        response = JsonResponse(
+            {"detail": "CORS preflight response", "methods": ["GET", "POST", "OPTIONS"]}
+        )
+        response["Allow"] = "GET, POST, OPTIONS"
+        response["Content-Type"] = "application/json"
+        return response
 
 
 @extend_schema(tags=["Auth"])
