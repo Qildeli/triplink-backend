@@ -19,13 +19,13 @@ class CustomerRegisterSerializer(UserSerializer):
     def create(self, validated_data):
         validated_data.pop("password_confirm")
 
-        instance = User.objects.create_user(
+        user_instance = User.objects.create_user(
             **validated_data,
             role=User.get_user_role().customer.value,
             visible=True,
             is_active=True,
         )
 
-        Customer.objects.create(user=instance)
+        customer_instance = Customer.objects.create(user=user_instance)
 
-        return instance
+        return customer_instance

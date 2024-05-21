@@ -21,17 +21,20 @@ class ProviderSerializer(serializers.ModelSerializer):
         ]
 
 
-class ProviderRegisterSerializer(UserSerializer):
-    def create(self, validated_data):
-        validated_data.pop("password_confirm")
+class ProviderRegisterSerializer(ProviderSerializer):
+    class Meta(ProviderSerializer.Meta):
+        fields = ProviderSerializer.Meta.fields
 
-        instance = User.objects.create_user(
-            **validated_data,
+    def create(self, validated_data):
+        user_data = validated_data.pop("user")
+        user_data.pop("password_confirm")
+
+        user_instance = User.objects.create_user(
+            **user_data,
             role=User.get_user_role().provider.value,
             visible=True,
             is_active=True,
         )
 
-        Provider.objects.create(user=instance)
-
-        return instance
+        provider_instance = Provider.objects.create(user=user_instance, **validated_data)
+        return provider_instance
