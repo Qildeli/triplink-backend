@@ -4,9 +4,10 @@ from django.urls import reverse
 from drf_spectacular.utils import extend_schema
 from jwt import InvalidTokenError
 from rest_framework import status
+from rest_framework.exceptions import ValidationError
+from rest_framework.generics import CreateAPIView, UpdateAPIView
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
-from rest_framework.views import APIView
 from rest_framework_simplejwt.views import (
     TokenObtainPairView,
     TokenRefreshView,
@@ -17,7 +18,7 @@ from apps.users.serializers import (
     PasswordForgetSerializer,
     PasswordResetSerializer,
 )
-from apps.utils.services.email import SendEmail
+from apps.utils.services.email import send_email
 from apps.utils.token import TokenVerification
 
 
@@ -34,7 +35,7 @@ class RefreshTokenCustomView(TokenRefreshView):
 
 
 @extend_schema(tags=["Auth"])
-class PasswordForgetAPIView(APIView):
+class PasswordForgetAPIView(CreateAPIView):
     """
     An endpoint for user to send POST request to reset password.
     """
@@ -42,32 +43,32 @@ class PasswordForgetAPIView(APIView):
     serializer_class = PasswordForgetSerializer
     permission_classes = (AllowAny,)
 
-    def post(self, request):
-        serializer = self.serializer_class(data=request.data)
-        serializer.is_valid(raise_exception=True)
+    def perform_create(self, serializer):
         email = serializer.validated_data.get("email")
+
         try:
             user = get_user_model().objects.get(email=email)
         except get_user_model().DoesNotExist:
-            return Response(
-                {"error": "User with this email does not exist"},
-                status=status.HTTP_404_NOT_FOUND,
-            )
+            raise ValidationError({"error": "User with this email does not exist"})
 
         reset_token = TokenVerification.generate_token(
             user_id=str(user.id), typ="password_reset"
         )
 
         # Generate password forget url
-        password_forget_url = f'{request.build_absolute_uri(reverse("password-forget"))}?token={reset_token}'
+        password_forget_url = f'{self.request.build_absolute_uri(reverse("password-forget"))}?token={reset_token}'
 
         # Send password reset email
-        SendEmail.send_email(
+        send_email(
             subject="Password Reset Request",
             message=f"Hi, click on the link to reset password:\n{password_forget_url}",
             to=[email],
         )
 
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        self.perform_create(serializer)
         return Response(
             "Password reset e-mail has been sent.",
             status=status.HTTP_200_OK,
@@ -75,23 +76,25 @@ class PasswordForgetAPIView(APIView):
 
 
 @extend_schema(tags=["Auth"])
-class PasswordResetAPIView(APIView):
+class PasswordResetAPIView(UpdateAPIView):
     """
     An endpoint for user to send PATCH request to make new password.
     """
 
     serializer_class = PasswordResetSerializer
     permission_classes = (AllowAny,)
+    queryset = get_user_model().objects.all()
 
-    def patch(self, request):
+    def update(self, request, *args, **kwargs):
         serializer = self.serializer_class(data=request.data)
         serializer.is_valid(raise_exception=True)
         reset_token = serializer.validated_data["reset_token"]
         new_password = serializer.validated_data["new_password"]
+
         try:
             payload = TokenVerification.decode_token(reset_token)
             user_id = payload.get("user_id")
-            if user_id is None:
+            if not user_id:
                 raise InvalidTokenError("Invalid token")
 
             user = get_user_model().objects.get(id=user_id)
