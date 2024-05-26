@@ -5,9 +5,10 @@ from drf_spectacular.utils import extend_schema
 from jwt import InvalidTokenError
 from rest_framework import status
 from rest_framework.exceptions import ValidationError
-from rest_framework.generics import CreateAPIView, UpdateAPIView
+from rest_framework.generics import CreateAPIView
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
+from rest_framework.views import APIView
 from rest_framework_simplejwt.views import (
     TokenObtainPairView,
     TokenRefreshView,
@@ -76,21 +77,19 @@ class PasswordForgetAPIView(CreateAPIView):
 
 
 @extend_schema(tags=["Auth"])
-class PasswordResetAPIView(UpdateAPIView):
+class PasswordResetAPIView(APIView):
     """
     An endpoint for user to send PATCH request to make new password.
     """
 
     serializer_class = PasswordResetSerializer
     permission_classes = (AllowAny,)
-    queryset = get_user_model().objects.all()
 
-    def update(self, request, *args, **kwargs):
+    def patch(self, request):
         serializer = self.serializer_class(data=request.data)
         serializer.is_valid(raise_exception=True)
         reset_token = serializer.validated_data["reset_token"]
         new_password = serializer.validated_data["new_password"]
-
         try:
             payload = TokenVerification.decode_token(reset_token)
             user_id = payload.get("user_id")
