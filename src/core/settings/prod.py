@@ -2,7 +2,7 @@ import os
 
 from core.settings.base import *  # noqa
 
-DEBUG = False
+DEBUG = True
 
 ALLOWED_HOSTS = ["*"]
 
