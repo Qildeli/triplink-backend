@@ -1,7 +1,6 @@
-import jwt
 from django.contrib.auth import get_user_model
 from django.urls import reverse
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from jwt import InvalidTokenError
 from rest_framework import status
 from rest_framework.exceptions import ValidationError
@@ -15,6 +14,7 @@ from rest_framework_simplejwt.views import (
 )
 
 from apps.users.serializers import (
+    EmailVerificationSerializer,
     LoginSerializer,
     PasswordForgetSerializer,
     PasswordResetSerializer,
@@ -23,19 +23,19 @@ from apps.utils.services.email import send_email
 from apps.utils.token import TokenVerification
 
 
-@extend_schema(tags=["Auth"])
+@extend_schema(tags=["auth"])
 class LoginView(TokenObtainPairView):
     permission_classes = (AllowAny,)
     serializer_class = LoginSerializer
 
 
-@extend_schema(tags=["Auth"])
+@extend_schema(tags=["auth"])
 class RefreshTokenCustomView(TokenRefreshView):
     permission_classes = (AllowAny,)
     serializer_class = TokenRefreshView.serializer_class
 
 
-@extend_schema(tags=["Auth"])
+@extend_schema(tags=["auth"])
 class PasswordForgetAPIView(CreateAPIView):
     """
     An endpoint for user to send POST request to reset password.
@@ -76,7 +76,7 @@ class PasswordForgetAPIView(CreateAPIView):
         )
 
 
-@extend_schema(tags=["Auth"])
+@extend_schema(tags=["auth"])
 class PasswordResetAPIView(APIView):
     """
     An endpoint for user to send PATCH request to make new password.
@@ -90,28 +90,58 @@ class PasswordResetAPIView(APIView):
         serializer.is_valid(raise_exception=True)
         reset_token = serializer.validated_data["reset_token"]
         new_password = serializer.validated_data["new_password"]
-        try:
-            payload = TokenVerification.decode_token(reset_token)
-            user_id = payload.get("user_id")
-            if not user_id:
-                raise InvalidTokenError("Invalid token")
 
-            user = get_user_model().objects.get(id=user_id)
-            user.set_password(new_password)
-            user.save()
+        payload = TokenVerification.decode_token(reset_token)
+        user_id = payload.get("user_id")
+        if not user_id:
+            raise InvalidTokenError("Invalid token")
 
-        except jwt.ExpiredSignatureError:
-            return Response(
-                {"error": "Reset token has expired."},
-                status=status.HTTP_401_UNAUTHORIZED,
-            )
-        except (jwt.InvalidTokenError, get_user_model().DoesNotExist):
-            return Response(
-                {"error": "Invalid token or user does not exist."},
-                status=status.HTTP_401_UNAUTHORIZED,
-            )
+        user = get_user_model().objects.get(id=user_id)
+        user.set_password(new_password)
+        user.save()
 
         return Response(
             {"message": "Password has been reset successfully."},
             status=status.HTTP_201_CREATED,
         )
+
+
+@extend_schema(
+    tags=["auth"],
+    parameters=[
+        OpenApiParameter(
+            name="token",
+            description="Verification token",
+            required=True,
+            type=str,
+            location=OpenApiParameter.QUERY,
+        ),
+    ],
+)
+class EmailVerificationAPIView(APIView):
+    """View to verify the email of a not active user using a token."""
+
+    serializer_class = EmailVerificationSerializer
+    permission_classes = (AllowAny,)
+
+    def get(self, request):
+        serializer = self.serializer_class(data=request.query_params)
+        serializer.is_valid(raise_exception=True)
+        token = serializer.validated_data["token"]
+
+        payload = TokenVerification.decode_token(token)
+        user_id = payload.get("user_id")
+        if not user_id:
+            raise InvalidTokenError("Invalid token")
+
+        user = get_user_model().objects.get(id=user_id)
+        if not user.is_active:
+            user.is_active = True
+            user.save()
+            return Response(
+                {"detail": "Email verified successfully"}, status=status.HTTP_200_OK
+            )
+        else:
+            return Response(
+                {"detail": "Email already verified"}, status=status.HTTP_200_OK
+            )
