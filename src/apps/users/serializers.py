@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib.auth import authenticate
 from django.contrib.auth.models import update_last_login
 from django.contrib.auth.password_validation import validate_password
@@ -7,6 +8,8 @@ from rest_framework_simplejwt.settings import api_settings
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.users.models import User
+from apps.utils.services.email import send_email
+from apps.utils.token import TokenVerification
 
 
 class UserSerializer(serializers.ModelSerializer):
@@ -58,7 +61,20 @@ class LoginSerializer(TokenObtainPairSerializer):
             raise serializers.ValidationError("Invalid credentials")
 
         if not user.is_active:
-            raise serializers.ValidationError("User account is disabled")
+            token = TokenVerification.generate_token(
+                user_id=str(user.id), typ="email_verification", time=60
+            )
+
+            verification_url = f"{settings.FRONTEND_URL}/verify-email?token={token}"
+
+            send_email(
+                subject="Activate your account",
+                message=f"Please click the link below to verify your email address: \n{verification_url}",
+                to=[user.email],
+            )
+            raise serializers.ValidationError(
+                "Your account is not active. Please, check email and activate your account."
+            )
 
         refresh = RefreshToken.for_user(user)
 
