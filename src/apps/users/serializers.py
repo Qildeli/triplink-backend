@@ -106,3 +106,7 @@ class PasswordResetSerializer(serializers.Serializer):
             raise serializers.ValidationError("Passwords do not match")
         validate_password(data["new_password"])
         return data
+
+
+class EmailVerificationSerializer(serializers.Serializer):
+    token = serializers.CharField(required=True)
