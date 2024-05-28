@@ -17,7 +17,7 @@ class ProviderViewSet(ModelViewSet):
     serializer_class = ProviderSerializer
 
 
-@extend_schema(tags=["Auth"])
+@extend_schema(tags=["auth"])
 class ProviderRegisterView(CreateAPIView):
     queryset = Customer.objects.all()
     permission_classes = (AllowAny,)
