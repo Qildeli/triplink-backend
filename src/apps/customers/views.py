@@ -17,7 +17,7 @@ class CustomerViewSet(ModelViewSet):
     serializer_class = CustomerSerializer
 
 
-@extend_schema(tags=["Auth"])
+@extend_schema(tags=["auth"])
 class CustomerRegisterView(CreateAPIView):
     queryset = Customer.objects.all()
     permission_classes = (AllowAny,)
