@@ -29,7 +29,7 @@ class CustomerRegisterSerializer(CustomerSerializer):
         user_instance = User.objects.create_user(
             **user_data,
             role=User.get_user_role().customer.value,
-            is_active=True,
+            is_active=False,
         )
 
         customer_instance = Customer.objects.create(user=user_instance)
