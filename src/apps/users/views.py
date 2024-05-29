@@ -1,5 +1,5 @@
-from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.urls import reverse
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from jwt import InvalidTokenError
 from rest_framework import status
@@ -44,7 +44,10 @@ class PasswordForgetAPIView(CreateAPIView):
     serializer_class = PasswordForgetSerializer
     permission_classes = (AllowAny,)
 
-    def perform_create(self, serializer):
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
         email = serializer.validated_data.get("email")
 
         try:
@@ -57,9 +60,7 @@ class PasswordForgetAPIView(CreateAPIView):
         )
 
         # Generate password forget url
-        password_forget_url = (
-            f"{settings.FRONTEND_URL}/password-forget?token={reset_token}"
-        )
+        password_forget_url = f'{request.build_absolute_uri(reverse("password-forget"))}?token={reset_token}'
 
         # Send password reset email
         send_email(
@@ -68,10 +69,6 @@ class PasswordForgetAPIView(CreateAPIView):
             to=[email],
         )
 
-    def create(self, request, *args, **kwargs):
-        serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        self.perform_create(serializer)
         return Response(
             "Password reset e-mail has been sent.",
             status=status.HTTP_200_OK,
