@@ -1,4 +1,3 @@
-from django.conf import settings
 from rest_framework import serializers
 
 from apps.customers.models import Customer
@@ -38,7 +37,8 @@ class CustomerRegisterSerializer(CustomerSerializer):
             user_id=str(user_instance.id), typ="email_verification", time=60
         )
 
-        verification_url = f"{settings.FRONTEND_URL}/verify-email?token={token}"
+        # verification_url = f"{settings.FRONTEND_URL}/verify-email?token={token}"
+        verification_url = f"http://localhost:4200/verify-email?token={token}"
 
         send_email(
             subject="Activate your account",
