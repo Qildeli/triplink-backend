@@ -1,5 +1,4 @@
 from django.contrib.auth import get_user_model
-from django.urls import reverse
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from jwt import InvalidTokenError
 from rest_framework import status
@@ -60,7 +59,10 @@ class PasswordForgetAPIView(CreateAPIView):
         )
 
         # Generate password forget url
-        password_forget_url = f'{request.build_absolute_uri(reverse("password-forget"))}?token={reset_token}'
+        # password_forget_url = f'{request.build_absolute_uri(reverse("password-forget"))}?token={reset_token}'
+        password_forget_url = (
+            f"http://localhost:4200/password-forget/?token={reset_token}"
+        )
 
         # Send password reset email
         send_email(

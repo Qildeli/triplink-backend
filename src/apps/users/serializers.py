@@ -1,4 +1,3 @@
-from django.conf import settings
 from django.contrib.auth import authenticate
 from django.contrib.auth.models import update_last_login
 from django.contrib.auth.password_validation import validate_password
@@ -65,7 +64,8 @@ class LoginSerializer(TokenObtainPairSerializer):
                 user_id=str(user.id), typ="email_verification", time=60
             )
 
-            verification_url = f"{settings.FRONTEND_URL}/verify-email?token={token}"
+            # verification_url = f"{settings.FRONTEND_URL}/verify-email?token={token}"
+            verification_url = f"http://localhost:4200/verify-email?token={token}"
 
             send_email(
                 subject="Activate your account",
