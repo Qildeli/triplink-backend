@@ -1,4 +1,5 @@
 from django.contrib.auth import get_user_model
+from django.urls import reverse
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from jwt import InvalidTokenError
 from rest_framework import status
@@ -54,7 +55,7 @@ class PasswordForgetAPIView(CreateAPIView):
         except get_user_model().DoesNotExist:
             raise ValidationError({"error": "User with this email does not exist"})
 
-        url = request.build_absolute_uri
+        url = request.build_absolute_uri(reverse('password-forget'))
         send_password_reset_email(user, url)
 
         return Response(
