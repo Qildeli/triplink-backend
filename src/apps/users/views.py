@@ -55,8 +55,11 @@ class PasswordForgetAPIView(CreateAPIView):
         except get_user_model().DoesNotExist:
             raise ValidationError({"error": "User with this email does not exist"})
 
+        token = TokenVerification.generate_token(user_id=str(user.id), typ="password_reset")
+
         url = request.build_absolute_uri(reverse('password-forget'))
-        send_password_reset_email(user, url)
+        password_forget_url = f"{url}?token={token}"
+        send_password_reset_email(user, password_forget_url)
 
         return Response(
             "Password reset e-mail has been sent.",
