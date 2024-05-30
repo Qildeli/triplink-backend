@@ -55,7 +55,9 @@ def send_verification_email(user, url):
     token = TokenVerification.generate_token(
         user_id=str(user.id), typ="email_verification", time=60
     )
-    verification_url = f"{url(reverse('verify-email'))}?token={token}"
+    # verification_url = f"{url(reverse('verify-email'))}?token={token}"
+    verification_url = f"http://localhost:4200/verify-email/?token={token}"
+
     subject = "Activate your account"
     message = (
         f"Please click the link below to verify your email address: \n{verification_url}"
