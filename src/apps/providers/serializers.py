@@ -42,5 +42,5 @@ class ProviderRegisterSerializer(ProviderSerializer):
 
         url = request.build_absolute_uri
         send_verification_email(user_instance, url)
-
+    
         return provider_instance
