@@ -1,3 +1,4 @@
+from django.urls import reverse
 from rest_framework import serializers
 
 from apps.providers.models import Provider
@@ -40,7 +41,7 @@ class ProviderRegisterSerializer(ProviderSerializer):
 
         provider_instance = Provider.objects.create(user=user_instance, **validated_data)
 
-        url = request.build_absolute_uri
+        url = request.build_absolute_uri(reverse('verify-email'))
         send_verification_email(user_instance, url)
     
         return provider_instance

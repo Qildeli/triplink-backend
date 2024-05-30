@@ -1,3 +1,4 @@
+from django.urls import reverse
 from rest_framework import serializers
 
 from apps.customers.models import Customer
@@ -34,7 +35,7 @@ class CustomerRegisterSerializer(CustomerSerializer):
 
         customer_instance = Customer.objects.create(user=user_instance)
 
-        url = request.build_absolute_uri
+        url = request.build_absolute_uri(reverse('verify-email'))
         send_verification_email(user_instance, url)
 
         return customer_instance
