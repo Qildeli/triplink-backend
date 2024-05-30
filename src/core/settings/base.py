@@ -179,7 +179,6 @@ CORS_ALLOW_HEADERS = list(default_headers) + [
     "token",
 ]
 
-
 CSRF_TRUSTED_ORIGINS = [
     "https://api.triplink.ge",
     "https://triplink.ge:4200",
