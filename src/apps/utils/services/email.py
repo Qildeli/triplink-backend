@@ -44,8 +44,7 @@ def send_email(subject, message, to, sender="no-reply@triplink.ge", **kwargs):
 
 def send_password_reset_email(user, url):
     token = TokenVerification.generate_token(user_id=str(user.id), typ="password_reset")
-    # password_forget_url = f"{url(reverse('password-forget'))}?token={token}"
-    password_forget_url = f"http://localhost:4200/password-forget/?token={token}"
+    password_forget_url = f"{url(reverse('password-forget'))}?token={token}"
 
     subject = "Password Reset Request"
     message = f"Hi, click on the link to reset password:\n{password_forget_url}"
@@ -56,8 +55,7 @@ def send_verification_email(user, url):
     token = TokenVerification.generate_token(
         user_id=str(user.id), typ="email_verification", time=60
     )
-    # verification_url = f"{url(reverse('verify-email'))}?token={token}"
-    verification_url = f"http://localhost:4200/verify-email/?token={token}"
+    verification_url = f"{url(reverse('verify-email'))}?token={token}"
 
     subject = "Activate your account"
     message = (
