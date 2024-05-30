@@ -54,7 +54,7 @@ class PasswordForgetAPIView(CreateAPIView):
         except get_user_model().DoesNotExist:
             raise ValidationError({"error": "User with this email does not exist"})
 
-        url = request.build_absolute_uri()
+        url = request.build_absolute_uri
         send_password_reset_email(user, url)
 
         return Response(
