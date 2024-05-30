@@ -42,9 +42,9 @@ def send_email(subject, message, to, sender="no-reply@triplink.ge", **kwargs):
         raise Exception("Failed to send email") from e
 
 
-def send_password_reset_email(user, url):
-    token = TokenVerification.generate_token(user_id=str(user.id), typ="password_reset")
-    password_forget_url = f"{url}?token={token}"
+def send_password_reset_email(user, password_forget_url):
+    # token = TokenVerification.generate_token(user_id=str(user.id), typ="password_reset")
+    # password_forget_url = f"{url}?token={token}"
     subject = "Password Reset Request"
     message = f"Hi, click on the link to reset password:\n{password_forget_url}"
     send_email(subject, message, [user.email])
