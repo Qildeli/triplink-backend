@@ -1,7 +1,6 @@
 from django.contrib.auth import authenticate
 from django.contrib.auth.models import update_last_login
 from django.contrib.auth.password_validation import validate_password
-from django.urls import reverse
 from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from rest_framework_simplejwt.settings import api_settings
@@ -60,10 +59,7 @@ class LoginSerializer(TokenObtainPairSerializer):
             raise serializers.ValidationError("Invalid credentials")
 
         if not user.is_active:
-            request = self.context.get("request")
-            url = request.build_absolute_uri(reverse('verify-email'))
-
-            send_verification_email(user, url)
+            send_verification_email(user)
 
             raise serializers.ValidationError(
                 "Your account is not active. Please, check email and activate your account."
