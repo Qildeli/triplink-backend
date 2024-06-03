@@ -4,10 +4,18 @@ from rest_framework.relations import PrimaryKeyRelatedField
 from apps.destinations.models import Destination
 from apps.packages.models import PricingPackage
 from apps.packages.serializers import PricingPackageSerializer
-from apps.tours.models import Tour
+from apps.tours.models import Tour, TourImage
+
+
+class TourImageSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TourImage
+        fields = ("id", "tour", "image")
+        extra_kwargs = {"tour": {"write_only": True}}
 
 
 class TourSerializer(serializers.ModelSerializer):
+    image = TourImageSerializer(many=True, read_only=True)
     user = PrimaryKeyRelatedField(read_only=True)
     pricing_package = PricingPackageSerializer(many=True)
 
@@ -21,6 +29,7 @@ class TourSerializer(serializers.ModelSerializer):
             "duration",
             "available",
             "approved",
+            "image",
             "user",
             "pricing_package",
         )
