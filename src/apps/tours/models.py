@@ -1,9 +1,21 @@
+import os
+import uuid
+
 from django.db import models
 
 from apps.base.models import BaseModel
 from apps.packages.models import PricingPackage
 from apps.providers.models import Provider
 from apps.users.models import User
+
+
+def image_file_path(instance, filename):
+    """Generate file path for new tour image."""
+
+    ext = os.path.splitext(filename)[1]
+    filename = f"{uuid.uuid4()}{ext}"
+
+    return os.path.join("blogs", filename)
 
 
 class Tour(BaseModel):
@@ -25,3 +37,8 @@ class Tour(BaseModel):
 
     def __str__(self):
         return self.tour_name
+
+
+class TourImage(BaseModel):
+    tour = models.ForeignKey(Tour, on_delete=models.CASCADE, related_name="images")
+    image = models.ImageField(upload_to=image_file_path)

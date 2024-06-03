@@ -1,8 +1,9 @@
+from rest_framework.generics import CreateAPIView, DestroyAPIView
 from rest_framework.viewsets import ModelViewSet
 
 from apps.permissions import IsAdminOrOwner, IsProvider
-from apps.tours.models import Tour
-from apps.tours.serializers import TourSerializer
+from apps.tours.models import Tour, TourImage
+from apps.tours.serializers import TourImageSerializer, TourSerializer
 
 
 class TourViewSet(ModelViewSet):
@@ -14,3 +15,20 @@ class TourViewSet(ModelViewSet):
         IsProvider,
         IsAdminOrOwner,
     )
+
+
+class TourImageCreate(CreateAPIView):
+    permission_classes = (
+        IsProvider,
+        IsAdminOrOwner,
+    )
+    serializer_class = TourImageSerializer
+
+
+class TourImageDestroy(DestroyAPIView):
+    permission_classes = (
+        IsProvider,
+        IsAdminOrOwner,
+    )
+    queryset = TourImage.objects.all()
+    serializer_class = TourImageSerializer

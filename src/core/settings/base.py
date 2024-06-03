@@ -169,6 +169,7 @@ SPECTACULAR_SETTINGS = {
     "TITLE": "Triplink API",
     "DESCRIPTION": "API for Triplink",
     "VERSION": "0.0.1",
+    "COMPONENT_SPLIT_REQUEST": True,
 }
 
 CORS_ORIGIN_ALLOW_ALL = True
