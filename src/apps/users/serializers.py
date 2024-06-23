@@ -22,6 +22,7 @@ class UserSerializer(serializers.ModelSerializer):
             "first_name",
             "last_name",
             "email",
+            "contact_number",
             "password",
             "password_confirm",
         ]

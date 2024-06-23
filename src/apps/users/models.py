@@ -6,6 +6,7 @@ from django.db import models
 
 from apps.base.models import BaseModel
 from apps.users.managers import UserManager
+from apps.utils.custom_validators import only_numbers_validator
 
 
 class Roles(Enum):
@@ -29,6 +30,13 @@ class User(BaseModel, AbstractUser):
         validators=[
             MinLengthValidator(8),
         ],
+    )
+    contact_number = models.CharField(
+        max_length=255,
+        validators=[only_numbers_validator],
+        unique=True,
+        null=True,
+        blank=True,
     )
     role = models.CharField(
         choices=[(role.value, role.value) for role in Roles],
