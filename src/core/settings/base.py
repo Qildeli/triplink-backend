@@ -46,8 +46,6 @@ MY_APPS = [
     "apps.providers",
     "apps.tours",
     "apps.hotels",
-    "apps.packages",
-    "apps.destinations",
     "apps.bookings",
     "apps.shared",
 ]
