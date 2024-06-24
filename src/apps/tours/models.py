@@ -33,7 +33,7 @@ class Tour(BaseModel):
     pricing_package = models.ManyToManyField(PricingPackage, related_name="tour")
     user = models.ForeignKey(
         User, on_delete=models.CASCADE, related_name="tours", null=True, blank=True
-    )
+    )  # provider who owns/registers tour
 
     def __str__(self):
         return self.tour_name
