@@ -60,3 +60,17 @@ def send_verification_email(user):
         f"Please click the link below to verify your email address: \n{verification_url}"
     )
     send_email(subject, message, [user.email])
+
+
+def send_booking_notifications(booking):
+    provider_email = booking.tour.user.email
+    customer_email = booking.user.email
+
+    subject_to_company = "New Tour Booking"
+    message_to_company = "Your tour has been booked by someone."
+
+    subject_to_user = "Booking Confirmation"
+    message_to_user = "Your booking has been received. Someone will contact you soon."
+
+    send_email(subject_to_company, message_to_company, [provider_email])
+    send_email(subject_to_user, message_to_user, [customer_email])
