@@ -2,10 +2,10 @@ import os
 import uuid
 
 from django.db import models
+from django.db.models import Min
 
 from apps.base.models import BaseModel
-from apps.packages.models import PricingPackage
-from apps.providers.models import Provider
+from apps.hotels.models import Hotel
 from apps.users.models import User
 
 
@@ -24,19 +24,32 @@ class Tour(BaseModel):
     tour_name = models.CharField(max_length=255, null=True, blank=True)
     description = models.TextField(max_length=1250, null=True, blank=True)
     location = models.CharField(max_length=255, null=True, blank=True)
-    duration = models.DurationField(null=True, blank=True)
+    start_date = models.DateField(null=True, blank=True)
+    end_date = models.DateField(null=True, blank=True)
     available = models.BooleanField(default=True)
     approved = models.BooleanField(default=False)
-    provider = models.ForeignKey(
-        Provider, on_delete=models.CASCADE, related_name="tour", null=True, blank=True
-    )
-    pricing_package = models.ManyToManyField(PricingPackage, related_name="tour")
     user = models.ForeignKey(
         User, on_delete=models.CASCADE, related_name="tours", null=True, blank=True
     )  # provider who owns/registers tour
+    hotel = models.ManyToManyField(Hotel, related_name="tours")
 
     def __str__(self):
         return self.tour_name
+
+    @property
+    def duration(self):
+        if self.start_date and self.end_date:
+            start_date = self.start_date
+            end_date = self.end_date
+            return (end_date - start_date).days
+        return None
+
+    @property
+    def initial_price(self):
+        hotels = self.hotel_set.all()
+        if hotels.exists():
+            return hotels.aggregate(Min("price"))["price__min"]
+        return None
 
 
 class TourImage(BaseModel):

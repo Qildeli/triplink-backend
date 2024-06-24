@@ -1,9 +1,8 @@
 from rest_framework import serializers
 from rest_framework.relations import PrimaryKeyRelatedField
 
-from apps.destinations.models import Destination
-from apps.packages.models import PricingPackage
-from apps.packages.serializers import PricingPackageSerializer
+from apps.hotels.models import Hotel
+from apps.hotels.serializers import HotelSerializer
 from apps.tours.models import Tour, TourImage
 
 
@@ -17,7 +16,8 @@ class TourImageSerializer(serializers.ModelSerializer):
 class TourSerializer(serializers.ModelSerializer):
     image = TourImageSerializer(many=True, read_only=True)
     user = PrimaryKeyRelatedField(read_only=True)
-    pricing_package = PricingPackageSerializer(many=True)
+    hotel = HotelSerializer(many=True)
+    duration = serializers.SerializerMethodField()
 
     class Meta:
         model = Tour
@@ -26,18 +26,27 @@ class TourSerializer(serializers.ModelSerializer):
             "tour_name",
             "description",
             "location",
+            "start_date",
+            "end_date",
             "duration",
             "available",
             "approved",
             "image",
             "user",
-            "pricing_package",
+            "hotel",
         )
 
         read_only_fields = (
             "id",
+            "duration",
             "user",
         )
+
+    def get_duration(self, obj):
+        return obj.duration
+
+    def get_initial_price(self, obj):
+        return obj.initial_price
 
     def to_representation(self, instance):
         data = super().to_representation(instance)
@@ -45,16 +54,12 @@ class TourSerializer(serializers.ModelSerializer):
         return data
 
     def create(self, validated_data):
-        pricing_package_data = validated_data.pop("pricing_package")
+        hotels_data = validated_data.pop("hotel")
         user = self.context["request"].user
         tour = Tour.objects.create(user=user, **validated_data)
 
-        for package_data in pricing_package_data:
-            destinations_data = package_data.pop("destination")
-            pricing_package = PricingPackage.objects.create(**package_data)
-            for destination_data in destinations_data:
-                destination = Destination.objects.create(**destination_data)
-                pricing_package.destination.add(destination)
-            tour.pricing_package.add(pricing_package)
+        for hotel_data in hotels_data:
+            hotel = Hotel.objects.create(**hotel_data)
+            tour.hotel.add(hotel)
 
         return tour
