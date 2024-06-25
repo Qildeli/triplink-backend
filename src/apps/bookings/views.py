@@ -8,6 +8,8 @@ from apps.utils.services.email import send_booking_notifications
 
 
 class BookingCreateView(CreateAPIView):
+    """Endpoint to create a new booking for a tour."""
+
     serializer_class = BookingSerializer
     permission_classes = (AllowAny,)
 
