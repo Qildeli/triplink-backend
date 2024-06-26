@@ -5,6 +5,7 @@ from django.core.validators import EmailValidator, MinLengthValidator
 from django.db import models
 
 from apps.base.models import BaseModel
+from apps.shared.models import PhoneCode
 from apps.users.managers import UserManager
 from apps.utils.custom_validators import only_numbers_validator
 
@@ -30,6 +31,9 @@ class User(BaseModel, AbstractUser):
         validators=[
             MinLengthValidator(8),
         ],
+    )
+    phone_code = models.ForeignKey(
+        PhoneCode, on_delete=models.SET_NULL, null=True, blank=True
     )
     contact_number = models.CharField(
         max_length=255,
