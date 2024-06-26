@@ -27,6 +27,7 @@ urlpatterns = [
     path("", include("apps.users.urls")),
     path("tours/", include("apps.tours.urls")),
     path("bookings/", include("apps.bookings.urls")),
+    path("", include("apps.shared.urls")),
     # API Schema URLs
     path("api/schema/", SpectacularAPIView.as_view(), name="api-schema"),
     path(
