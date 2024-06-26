@@ -1,7 +1,11 @@
-from django.urls import path
+from django.urls import include, path
+from rest_framework.routers import DefaultRouter
 
-from apps.bookings.views import BookingCreateView
+from apps.bookings.views import BookingViewSet
+
+router = DefaultRouter()
+router.register(r"", BookingViewSet, basename="customer")
 
 urlpatterns = [
-    path("", BookingCreateView.as_view(), name="booking-create"),
+    path("", include(router.urls)),
 ]

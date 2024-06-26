@@ -1,13 +1,12 @@
 from rest_framework import status
-from rest_framework.generics import CreateAPIView
 from rest_framework.permissions import AllowAny
-from rest_framework.response import Response
+from rest_framework.viewsets import ModelViewSet
 
 from apps.bookings.serializers import BookingSerializer
 from apps.utils.services.email import send_booking_notifications
 
 
-class BookingCreateView(CreateAPIView):
+class BookingViewSet(ModelViewSet):
     """Endpoint to create a new booking for a tour."""
 
     serializer_class = BookingSerializer
@@ -18,12 +17,13 @@ class BookingCreateView(CreateAPIView):
         booking.booked = True
         booking.save()
         send_booking_notifications(booking)
-        response_data = {
-            "id": booking.id,
-            "user": booking.user.id,
-            "tour": booking.tour.id,
-            "booked_at": booking.booked_at,
-            "booked": booking.booked,
-            "message": "Your booking has been received. Someone will contact you soon.",
-        }
-        return Response(response_data, status=status.HTTP_201_CREATED)
+
+    def create(self, request, *args, **kwargs):
+        response = super().create(request, *args, **kwargs)
+        if response.status_code == status.HTTP_201_CREATED:
+            response.data.update(
+                {
+                    "message": "Your booking has been received. Someone will contact you soon."
+                }
+            )
+        return response
