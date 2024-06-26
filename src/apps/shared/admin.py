@@ -1,3 +1,5 @@
 from django.contrib import admin
 
-# Register your models here.
+from apps.shared.models import PhoneCode
+
+admin.site.register(PhoneCode)
