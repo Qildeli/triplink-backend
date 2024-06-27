@@ -34,6 +34,8 @@ class TourSerializer(serializers.ModelSerializer):
             "image",
             "user",
             "hotel",
+            "transfer_type",
+            "insurance",
         )
 
         read_only_fields = (
