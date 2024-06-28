@@ -1,6 +1,6 @@
 from rest_framework import generics
-from rest_framework.permissions import AllowAny
 
+from apps.permissions import IsAdminOrReadOnly
 from apps.shared.models import PhoneCode
 from apps.shared.serializers import PhoneCodeSerializer
 
@@ -9,5 +9,5 @@ class PhoneCodeListCreate(generics.ListCreateAPIView):
     """GET and POST endpoints for PhoneCode model"""
 
     serializer_class = PhoneCodeSerializer
-    permission_classes = (AllowAny,)
+    permission_classes = (IsAdminOrReadOnly,)
     queryset = PhoneCode.objects.all()
