@@ -238,5 +238,3 @@ SIMPLE_JWT = {
 }
 
 FRONTEND_URL = "https://triplink.ge"
-
-FIXTURE_DIRS = ["fixtures"]
