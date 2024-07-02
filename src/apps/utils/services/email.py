@@ -65,7 +65,7 @@ def send_verification_email(user):
         user_id=str(user.id), typ="email_verification", time=60
     )
     verification_url = f"{settings.FRONTEND_URL}/verify-email?token={token}"
-    subject = "Activate your account"
+    subject = "Welcome to Triplink!"
     message = "Please click the link below to verify your email address"
     send_email(subject, message, [user.email], url=verification_url)
 
