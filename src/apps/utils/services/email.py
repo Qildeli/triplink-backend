@@ -3,6 +3,7 @@ import os
 
 import boto3
 from django.conf import settings
+from django.template.loader import render_to_string
 
 from apps.utils.token import TokenVerification
 
@@ -14,18 +15,27 @@ client = boto3.client(
 )
 
 
-def send_email(subject, message, to, sender="no-reply@triplink.ge", **kwargs):
+def send_email(subject, message, to, sender="no-reply@triplink.ge", url=None, **kwargs):
     """Send email method using AWS Lambda function"""
+
+    context = {
+        'subject': subject,
+        'message': message,
+        'url': url
+    }
+
+    html_message = render_to_string('email_template.html', context)
 
     payload = {
         "sender": sender,
         "recipient": to,
         "subject": str(subject),
-        "body": str(message),
+        "body": str(html_message),
     }
 
     # Invoke the Lambda function
     try:
+
         response = client.invoke(
             FunctionName=os.environ.get("LAMBDA_FUNCTION_NAME"),
             InvocationType="RequestResponse",
@@ -46,8 +56,8 @@ def send_password_reset_email(user):
     token = TokenVerification.generate_token(user_id=str(user.id), typ="password_reset")
     password_forget_url = f"{settings.FRONTEND_URL}/password-forget?token={token}"
     subject = "Password Reset Request"
-    message = f"Hi, click on the link to reset password:\n{password_forget_url}"
-    send_email(subject, message, [user.email])
+    message = "Hi, click on the link to reset your password"
+    send_email(subject, message, [user.email], url=password_forget_url)
 
 
 def send_verification_email(user):
@@ -56,10 +66,8 @@ def send_verification_email(user):
     )
     verification_url = f"{settings.FRONTEND_URL}/verify-email?token={token}"
     subject = "Activate your account"
-    message = (
-        f"Please click the link below to verify your email address: \n{verification_url}"
-    )
-    send_email(subject, message, [user.email])
+    message = "Please click the link below to verify your email address"
+    send_email(subject, message, [user.email], url=verification_url)
 
 
 def send_booking_notifications(booking):
