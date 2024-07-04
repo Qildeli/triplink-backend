@@ -48,6 +48,7 @@ MY_APPS = [
     "apps.hotels",
     "apps.bookings",
     "apps.shared",
+    "apps.payments",
 ]
 
 INSTALLED_APPS = (

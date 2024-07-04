@@ -20,7 +20,7 @@ class Hotel(BaseModel):
     )
     price = models.DecimalField(max_digits=10, decimal_places=2)
     meal_type = models.CharField(
-        choices=[(role.value, role.value) for role in Meals],
+        choices=[(meal.value, meal.value) for meal in Meals],
         null=True,
         blank=True,
         default=Meals.NONE,
