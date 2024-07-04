@@ -1,6 +1,7 @@
+# serializers.py
+
 from rest_framework import serializers
 from rest_framework.relations import PrimaryKeyRelatedField
-
 from apps.hotels.models import Hotel
 from apps.hotels.serializers import HotelSerializer
 from apps.tours.models import Tour, TourImage
@@ -9,12 +10,12 @@ from apps.tours.models import Tour, TourImage
 class TourImageSerializer(serializers.ModelSerializer):
     class Meta:
         model = TourImage
-        fields = ("id", "tour", "image")
+        fields = ("id", "image")
         extra_kwargs = {"tour": {"write_only": True}}
 
 
 class TourSerializer(serializers.ModelSerializer):
-    image = TourImageSerializer(many=True, read_only=True)
+    image = TourImageSerializer(many=True, read_only=True, source='images')
     user = PrimaryKeyRelatedField(read_only=True)
     hotel = HotelSerializer(many=True)
     duration = serializers.SerializerMethodField()
