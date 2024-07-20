@@ -31,6 +31,7 @@ class TourSerializer(serializers.ModelSerializer):
             "duration",
             "available",
             "approved",
+            "recommended",
             "image",
             "user",
             "hotel",
