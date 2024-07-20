@@ -3,7 +3,7 @@ import uuid
 from enum import Enum
 
 from django.db import models
-from django.db.models import Min
+from django.db.models import F, Min
 
 from apps.base.models import BaseModel
 from apps.hotels.models import Hotel
@@ -35,6 +35,8 @@ class Tour(BaseModel):
     end_date = models.DateField(null=True, blank=True)
     available = models.BooleanField(default=True)
     approved = models.BooleanField(default=False)
+    recommended = models.BooleanField(default=False)  # recommended by travelers
+    views_count = models.IntegerField(default=0)  # counts how many times tour has viewed
     user = models.ForeignKey(
         User, on_delete=models.CASCADE, related_name="tours", null=True, blank=True
     )  # provider who owns/registers tour
@@ -63,6 +65,10 @@ class Tour(BaseModel):
         if hotels.exists():
             return hotels.aggregate(Min("price"))["price__min"]
         return None
+
+    def increment_views(self):
+        self.views_count = F("views_count") + 1
+        self.save(update_fields=["views_count"])
 
 
 class TourImage(BaseModel):

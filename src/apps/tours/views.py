@@ -1,8 +1,12 @@
-from rest_framework.filters import SearchFilter
+from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework import status
+from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.generics import CreateAPIView, DestroyAPIView
+from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 
 from apps.permissions import IsAdminOrOwner, IsProvider
+from apps.tours.filters import TourFilter
 from apps.tours.models import Tour, TourImage
 from apps.tours.serializers import TourImageSerializer, TourSerializer
 from apps.utils.pagination import StandardResultsSetPagination
@@ -18,12 +22,23 @@ class TourViewSet(ModelViewSet):
         IsAdminOrOwner,
     )
     pagination_class = StandardResultsSetPagination
-    filter_backends = (SearchFilter,)
+    filter_backends = [SearchFilter, DjangoFilterBackend, OrderingFilter]
+    filterset_class = TourFilter
     search_fields = (
         "tour_name",
         "location",
     )
-    ordering = ("start_date",)
+    ordering_fields = (
+        "start_date",
+        "views_count",
+    )  # Ordering by views_count
+    ordering = ("start_date",)  # Default ordering
+
+    def retrieve(self, request, *args, **kwargs):
+        instance = self.get_object()
+        instance.increment_views()
+        serializer = self.get_serializer(instance)
+        return Response(serializer.data, status=status.HTTP_200_OK)
 
 
 class TourImageCreate(CreateAPIView):
