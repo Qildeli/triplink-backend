@@ -17,7 +17,6 @@ class TourSerializer(serializers.ModelSerializer):
     image = TourImageSerializer(many=True, read_only=True, source="images")
     user = PrimaryKeyRelatedField(read_only=True)
     hotel = HotelSerializer(many=True)
-    duration = serializers.SerializerMethodField()
 
     class Meta:
         model = Tour
@@ -29,6 +28,7 @@ class TourSerializer(serializers.ModelSerializer):
             "start_date",
             "end_date",
             "duration",
+            "initial_price",
             "available",
             "approved",
             "recommended",
@@ -42,6 +42,7 @@ class TourSerializer(serializers.ModelSerializer):
         read_only_fields = (
             "id",
             "duration",
+            "initial_price",
             "user",
         )
 
