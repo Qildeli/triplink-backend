@@ -61,7 +61,7 @@ class Tour(BaseModel):
 
     @property
     def initial_price(self):
-        hotels = self.hotel_set.all()
+        hotels = self.hotel.all()
         if hotels.exists():
             return hotels.aggregate(Min("price"))["price__min"]
         return None
