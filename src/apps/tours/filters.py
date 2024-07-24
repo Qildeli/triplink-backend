@@ -4,14 +4,41 @@ from apps.tours.models import Tour
 
 
 class TourFilter(filters.FilterSet):
+    """Filter class for the Tour instances."""
+
     location = filters.CharFilter(field_name="location", lookup_expr="icontains")
-    start_date = filters.DateFilter(field_name="start_date")
-    end_date = filters.DateFilter(field_name="end_date")
     min_views = filters.NumberFilter(field_name="views_count", lookup_expr="gte")
     max_views = filters.NumberFilter(field_name="views_count", lookup_expr="lte")
-    transfer_type = filters.CharFilter(field_name="transfer_type", lookup_expr="icontains")
+    transfer_type = filters.CharFilter(
+        field_name="transfer_type", lookup_expr="icontains"
+    )
     insurance = filters.BooleanFilter(field_name="insurance")
+
+    # Custom date filter
+    date_range = filters.DateFromToRangeFilter(method="filter_by_date_range")
+
+    # Hotel filters
+    hotel_price = filters.RangeFilter(field_name="hotel__price")
+    hotel_stars = filters.RangeFilter(field_name="hotel__stars")
+    hotel_meal_type = filters.CharFilter(
+        field_name="hotel__meal_type", lookup_expr="icontains"
+    )
 
     class Meta:
         model = Tour
-        fields = ("location", "start_date", "views_count")  # TODO: i must show duration between start and end dates, not only start date.
+        fields = (
+            "location",
+            "views_count",
+            "transfer_type",
+            "insurance",
+            "hotel_price",
+            "hotel_stars",
+            "hotel_meal_type",
+        )
+
+    def filter_by_date_range(self, queryset, name, value):
+        start_date = value.start
+        end_date = value.stop
+        if start_date and end_date:
+            return queryset.filter(start_date__gte=start_date, end_date__lte=end_date)
+        return queryset
