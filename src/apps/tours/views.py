@@ -22,7 +22,7 @@ class TourViewSet(ModelViewSet):
         IsAdminOrOwner,
     )
     pagination_class = StandardResultsSetPagination
-    filter_backends = [SearchFilter, DjangoFilterBackend, OrderingFilter]
+    filter_backends = (SearchFilter, DjangoFilterBackend, OrderingFilter)
     filterset_class = TourFilter
     search_fields = (
         "tour_name",
