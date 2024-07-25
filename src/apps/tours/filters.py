@@ -13,6 +13,7 @@ class TourFilter(filters.FilterSet):
         field_name="transfer_type", lookup_expr="icontains"
     )
     insurance = filters.BooleanFilter(field_name="insurance")
+    recommended = filters.BooleanFilter(field_name="recommended")
 
     # Custom date filter
     date_range = filters.DateFromToRangeFilter(method="filter_by_date_range")
