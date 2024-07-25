@@ -31,7 +31,8 @@ class TourViewSet(ModelViewSet):
     ordering_fields = (
         "start_date",
         "views_count",
-    )  # Ordering by views_count
+        "created_at",
+    )  # Custom ordering
     ordering = ("start_date",)  # Default ordering
 
     def retrieve(self, request, *args, **kwargs):
