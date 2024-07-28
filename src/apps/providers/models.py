@@ -9,7 +9,7 @@ class Provider(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="provider")
     company_name = models.CharField(max_length=100)
     company_id_number = models.IntegerField()  # company identification number
-    launch_year = models.IntegerField()
+    launch_year = models.DateField()
     address = models.CharField(max_length=255)
     ceo = models.CharField(max_length=255, null=True, blank=True)
 
