@@ -10,10 +10,8 @@ class TourFilter(filters.FilterSet):
     location = filters.CharFilter(field_name="location", lookup_expr="icontains")
     min_views = filters.NumberFilter(field_name="views_count", lookup_expr="gte")
     max_views = filters.NumberFilter(field_name="views_count", lookup_expr="lte")
-    transfer_type = filters.MultipleChoiceFilter(
-        field_name="transfer_type",
-        choices=[(tag.name, tag.value) for tag in Transfers],
-        conjoined=False,
+    transfer_type = filters.ChoiceFilter(
+        field_name="transfer_type", choices=[(tag.name, tag.value) for tag in Transfers]
     )
     insurance = filters.BooleanFilter(field_name="insurance")
     recommended = filters.BooleanFilter(field_name="recommended")
