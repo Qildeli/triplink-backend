@@ -1,6 +1,7 @@
 from django_filters import rest_framework as filters
 
-from apps.tours.models import Tour
+from apps.hotels.models import Meals
+from apps.tours.models import Tour, Transfers
 
 
 class TourFilter(filters.FilterSet):
@@ -9,8 +10,10 @@ class TourFilter(filters.FilterSet):
     location = filters.CharFilter(field_name="location", lookup_expr="icontains")
     min_views = filters.NumberFilter(field_name="views_count", lookup_expr="gte")
     max_views = filters.NumberFilter(field_name="views_count", lookup_expr="lte")
-    transfer_type = filters.CharFilter(
-        field_name="transfer_type", lookup_expr="icontains"
+    transfer_type = filters.MultipleChoiceFilter(
+        field_name="transfer_type",
+        choices=[(tag.name, tag.value) for tag in Transfers],
+        conjoined=True,
     )
     insurance = filters.BooleanFilter(field_name="insurance")
     recommended = filters.BooleanFilter(field_name="recommended")
@@ -21,8 +24,9 @@ class TourFilter(filters.FilterSet):
     # Hotel filters
     hotel_price = filters.RangeFilter(field_name="hotel__price")
     hotel_stars = filters.RangeFilter(field_name="hotel__stars")
-    hotel_meal_type = filters.CharFilter(
-        field_name="hotel__meal_type", lookup_expr="icontains"
+    hotel_meal_type = filters.ChoiceFilter(
+        field_name="hotel__meal_type",
+        choices=[(meal.value, meal.value) for meal in Meals],
     )
 
     class Meta:
