@@ -13,7 +13,7 @@ class TourFilter(filters.FilterSet):
     transfer_type = filters.MultipleChoiceFilter(
         field_name="transfer_type",
         choices=[(tag.name, tag.value) for tag in Transfers],
-        conjoined=True,
+        conjoined=False,
     )
     insurance = filters.BooleanFilter(field_name="insurance")
     recommended = filters.BooleanFilter(field_name="recommended")
