@@ -1,6 +1,6 @@
 from django_filters import rest_framework as filters
 
-from apps.tours.models import Tour
+from apps.tours.models import Tour, Transfers
 
 
 class TourFilter(filters.FilterSet):
@@ -9,8 +9,10 @@ class TourFilter(filters.FilterSet):
     location = filters.CharFilter(field_name="location", lookup_expr="icontains")
     min_views = filters.NumberFilter(field_name="views_count", lookup_expr="gte")
     max_views = filters.NumberFilter(field_name="views_count", lookup_expr="lte")
-    transfer_type = filters.CharFilter(
-        field_name="transfer_type", lookup_expr="icontains"
+    transfer_type = filters.MultipleChoiceFilter(
+        field_name="transfer_type",
+        choices=[(tag.name, tag.value) for tag in Transfers],
+        conjoined=True,
     )
     insurance = filters.BooleanFilter(field_name="insurance")
     recommended = filters.BooleanFilter(field_name="recommended")
