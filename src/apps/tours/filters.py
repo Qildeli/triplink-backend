@@ -1,5 +1,6 @@
 from django_filters import rest_framework as filters
 
+from apps.hotels.models import Meals
 from apps.tours.models import Tour, Transfers
 
 
@@ -23,8 +24,9 @@ class TourFilter(filters.FilterSet):
     # Hotel filters
     hotel_price = filters.RangeFilter(field_name="hotel__price")
     hotel_stars = filters.RangeFilter(field_name="hotel__stars")
-    hotel_meal_type = filters.CharFilter(
-        field_name="hotel__meal_type", lookup_expr="icontains"
+    hotel_meal_type = filters.ChoiceFilter(
+        field_name="hotel__meal_type",
+        choices=[(meal.value, meal.value) for meal in Meals],
     )
 
     class Meta:
