@@ -72,6 +72,7 @@ class LoginSerializer(TokenObtainPairSerializer):
         data = {
             "refresh": str(refresh),
             "access": str(refresh.access_token),
+            "id": user.id,
             "user_type": self.get_user_type(user),
         }
 
