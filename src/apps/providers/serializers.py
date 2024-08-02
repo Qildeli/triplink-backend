@@ -12,6 +12,7 @@ class ProviderSerializer(serializers.ModelSerializer):
     class Meta:
         model = Provider
         fields = (
+            "id",
             "user",
             "company_name",
             "company_id_number",

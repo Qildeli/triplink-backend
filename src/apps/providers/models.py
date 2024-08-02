@@ -2,10 +2,11 @@
 
 from django.db import models
 
+from apps.base.models import BaseModel
 from apps.users.models import User
 
 
-class Provider(models.Model):
+class Provider(BaseModel):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="provider")
     company_name = models.CharField(max_length=100)
     company_id_number = models.IntegerField()  # company identification number

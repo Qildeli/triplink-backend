@@ -11,9 +11,10 @@ class CustomerSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Customer
-        fields = [
+        fields = (
+            "id",
             "user",
-        ]
+        )
 
 
 class CustomerRegisterSerializer(CustomerSerializer):
