@@ -1,11 +1,12 @@
-from django.urls import path, include
+from django.urls import include, path
 from rest_framework.routers import DefaultRouter
-from .views import ProviderRegisterView, ProviderViewSet
+
+from apps.providers.views import ProviderRegisterView, ProviderViewSet
 
 router = DefaultRouter()
-router.register(r'', ProviderViewSet, basename='provider')
+router.register(r"", ProviderViewSet, basename="provider")
 
 urlpatterns = [
-    path('register/', ProviderRegisterView.as_view(), name='auth_register'),
-    path('', include(router.urls)),
+    path("register/", ProviderRegisterView.as_view(), name="auth_register"),
+    path("", include(router.urls)),
 ]
