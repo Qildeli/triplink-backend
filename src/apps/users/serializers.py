@@ -6,6 +6,8 @@ from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from rest_framework_simplejwt.settings import api_settings
 from rest_framework_simplejwt.tokens import RefreshToken
 
+from apps.customers.models import Customer
+from apps.providers.models import Provider
 from apps.users.models import User
 from apps.utils.services.email import send_verification_email
 
@@ -72,7 +74,6 @@ class LoginSerializer(TokenObtainPairSerializer):
         data = {
             "refresh": str(refresh),
             "access": str(refresh.access_token),
-            "id": user.id,
             "user_type": self.get_user_type(user),
         }
 
@@ -88,6 +89,35 @@ class LoginSerializer(TokenObtainPairSerializer):
             return "provider"
         elif user.is_superuser:
             return "admin"
+
+
+class UserProfileSerializer(serializers.ModelSerializer):
+    """Serializer for the User model that includes customer and provider information."""
+
+    customer = serializers.SerializerMethodField()
+    provider = serializers.SerializerMethodField()
+
+    class Meta:
+        model = User
+        fields = ("customer", "provider")
+
+    def get_customer(self, obj):
+        try:
+            customer = obj.customer
+            from apps.customers.serializers import CustomerSerializer
+
+            return CustomerSerializer(customer).data
+        except Customer.DoesNotExist:
+            return None
+
+    def get_provider(self, obj):
+        try:
+            provider = obj.provider
+            from apps.providers.serializers import ProviderSerializer
+
+            return ProviderSerializer(provider).data
+        except Provider.DoesNotExist:
+            return None
 
 
 class PasswordForgetSerializer(serializers.Serializer):

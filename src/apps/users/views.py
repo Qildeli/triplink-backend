@@ -4,7 +4,7 @@ from jwt import InvalidTokenError
 from rest_framework import status
 from rest_framework.exceptions import ValidationError
 from rest_framework.generics import CreateAPIView
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.views import (
@@ -17,6 +17,7 @@ from apps.users.serializers import (
     LoginSerializer,
     PasswordForgetSerializer,
     PasswordResetSerializer,
+    UserProfileSerializer,
 )
 from apps.utils.services.email import send_password_reset_email
 from apps.utils.token import TokenVerification
@@ -35,10 +36,20 @@ class RefreshTokenCustomView(TokenRefreshView):
 
 
 @extend_schema(tags=["auth"])
+class UserProfileView(APIView):
+    """View to return the authenticated user's profile information."""
+
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request):
+        user = request.user
+        serializer = UserProfileSerializer(user)
+        return Response(serializer.data)
+
+
+@extend_schema(tags=["auth"])
 class PasswordForgetAPIView(CreateAPIView):
-    """
-    An endpoint for user to send POST request to reset password.
-    """
+    """An endpoint for user to send POST request to reset password."""
 
     serializer_class = PasswordForgetSerializer
     permission_classes = (AllowAny,)
