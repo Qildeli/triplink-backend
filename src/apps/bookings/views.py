@@ -1,5 +1,6 @@
-from rest_framework import status
+from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 
 from apps.bookings.models import Booking
@@ -15,17 +16,20 @@ class BookingViewSet(ModelViewSet):
     queryset = Booking.objects.all()
 
     def perform_create(self, serializer):
-        booking = serializer.save(user=self.request.user)
+        tour = serializer.validated_data["tour"]
+        user = self.request.user
+        if Booking.objects.filter(user=user, tour=tour).exists():
+            raise ValidationError({"detail": "You have already booked this tour."})
+
+        booking = serializer.save(user=user)
         booking.booked = True
         booking.save()
+
         send_booking_notifications(booking)
 
-    def create(self, request, *args, **kwargs):
-        response = super().create(request, *args, **kwargs)
-        if response.status_code == status.HTTP_201_CREATED:
-            response.data.update(
-                {
-                    "message": "Your booking has been received. Someone will contact you soon."
-                }
-            )
-        return response
+    def update(self, request, *args, **kwargs):
+        instance = self.get_object()
+        serializer = self.get_serializer(instance, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data)
