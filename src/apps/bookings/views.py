@@ -9,7 +9,7 @@ from apps.utils.services.email import send_booking_notifications
 
 
 class BookingViewSet(ModelViewSet):
-    """Endpoint to create a new booking for a tour."""
+    """Standard endpoints for a tour bookings."""
 
     serializer_class = BookingSerializer
     permission_classes = (IsAuthenticated,)
