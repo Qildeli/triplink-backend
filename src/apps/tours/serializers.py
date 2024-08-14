@@ -9,7 +9,7 @@ from apps.tours.models import Tour, TourImage
 class TourImageSerializer(serializers.ModelSerializer):
     class Meta:
         model = TourImage
-        fields = ("id", "tour", "image")
+        fields = ("id", "tour", "image", "thumbnail")
         extra_kwargs = {"tour": {"write_only": True}}
 
 
