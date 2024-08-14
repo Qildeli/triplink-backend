@@ -1,9 +1,13 @@
 import os
+import sys
 import uuid
 from enum import Enum
+from io import BytesIO
 
+from django.core.files.uploadedfile import InMemoryUploadedFile
 from django.db import models
 from django.db.models import F, Min
+from PIL import Image
 
 from apps.base.models import BaseModel
 from apps.hotels.models import Hotel
@@ -18,6 +22,15 @@ def image_file_path(instance, filename):
     filename = f"{uuid.uuid4()}{ext}"
 
     return os.path.join("tours", filename)
+
+
+def thumbnail_file_path(instance, filename):
+    """Generate file path for new tour image."""
+
+    ext = os.path.splitext(filename)[1]
+    filename = f"{uuid.uuid4()}{ext}"
+
+    return os.path.join("thumbnail", filename)
 
 
 class Transfers(Enum):
@@ -76,3 +89,28 @@ class Tour(BaseModel):
 class TourImage(BaseModel):
     tour = models.ForeignKey(Tour, on_delete=models.CASCADE, related_name="images")
     image = models.ImageField(upload_to=image_file_path)
+    thumbnail = models.ImageField(upload_to=thumbnail_file_path, null=True, blank=True)
+
+    def save(self, **kwargs):
+        """Method for saving tour image in thumbnails."""
+
+        output_size = (300, 169)
+        output_thumb = BytesIO()
+
+        img = Image.open(self.image)
+        img_name = self.image.name.split(".")[0]
+
+        if img.height > 300 or img.width > 300:
+            img.thumbnail(output_size)
+            img.save(output_thumb, format="JPEG", quality=90)
+
+        self.thumbnail = InMemoryUploadedFile(
+            output_thumb,
+            "ImageField",
+            f"{img_name}_thumb.jpg",
+            "image/jpeg",
+            sys.getsizeof(output_thumb),
+            None,
+        )
+
+        super(TourImage, self).save()
