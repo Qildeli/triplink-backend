@@ -8,6 +8,7 @@ from django.db.models import F, Min
 from apps.base.models import BaseModel
 from apps.hotels.models import Hotel
 from apps.users.models import User
+from apps.utils.signals.image_signals import register_events
 
 
 def image_file_path(instance, filename):
@@ -16,7 +17,7 @@ def image_file_path(instance, filename):
     ext = os.path.splitext(filename)[1]
     filename = f"{uuid.uuid4()}{ext}"
 
-    return os.path.join("blogs", filename)
+    return os.path.join("tours", filename)
 
 
 class Transfers(Enum):
@@ -71,6 +72,7 @@ class Tour(BaseModel):
         self.save(update_fields=["views_count"])
 
 
+@register_events
 class TourImage(BaseModel):
     tour = models.ForeignKey(Tour, on_delete=models.CASCADE, related_name="images")
     image = models.ImageField(upload_to=image_file_path)
