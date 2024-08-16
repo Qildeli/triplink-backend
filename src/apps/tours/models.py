@@ -99,8 +99,7 @@ class TourImage(BaseModel):
 
         output_width = 600
 
-        width_percent = output_width / float(img.width)
-        output_height = int((float(img.height) * float(width_percent)))
+        output_height = 338
 
         output_size = (output_width, output_height)
         output_thumb = BytesIO()
