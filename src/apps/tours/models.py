@@ -94,13 +94,18 @@ class TourImage(BaseModel):
     def save(self, **kwargs):
         """Method for saving tour image in thumbnails."""
 
-        output_size = (300, 169)
-        output_thumb = BytesIO()
-
         img = Image.open(self.image)
         img_name = self.image.name.split(".")[0]
 
-        if img.height > 300 or img.width > 300:
+        output_width = 600
+
+        width_percent = output_width / float(img.width)
+        output_height = int((float(img.height) * float(width_percent)))
+
+        output_size = (output_width, output_height)
+        output_thumb = BytesIO()
+
+        if img.height > 600 or img.width > 600:
             img.thumbnail(output_size)
             img.save(output_thumb, format="JPEG", quality=90)
 
