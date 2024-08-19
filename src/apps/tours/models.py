@@ -97,14 +97,14 @@ class TourImage(BaseModel):
         img = Image.open(self.image)
         img_name = self.image.name.split(".")[0]
 
-        output_width = 600
+        output_width = 1000
 
-        output_height = 338
+        output_height = 1000
 
         output_size = (output_width, output_height)
         output_thumb = BytesIO()
 
-        if img.height > 600 or img.width > 600:
+        if img.height > 1000 or img.width > 1000:
             img.thumbnail(output_size)
             img.save(output_thumb, format="JPEG", quality=90)
 
